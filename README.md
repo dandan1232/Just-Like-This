@@ -4,7 +4,7 @@
 
 ## 在线预览
 
-http://49.235.148.229/just-like-this/
+https://just-like-this.vercel.app/
 
 ## 功能模块
 
