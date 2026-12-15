@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 272" fill="none" stroke="#392d27" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <style>
+      @media (prefers-color-scheme: dark) {
+        .detail { stroke: #ffe2ad; }
+      }
+    </style>
+    <pattern id="gingham" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+      <path fill="#ffcc67" stroke="none" d="M0 0h38v38H0z"/>
+      <path stroke="#fff2bd" stroke-opacity=".6" stroke-width="13" d="M0 10h38M10 0v38"/>
+    </pattern>
+    <path id="spark" d="M0-13C1-5 4-2 10 0 4 2 2 4 0 13-2 4-4 2-10 0-4-2-1-5 0-13Z"/>
+    <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.45" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#pencil)">
+    <path fill="#bd916e" opacity=".21" stroke="none" d="M24 228q12-16 193-21 108-3 235 2t58 18c-72 19-386 31-472 8z"/>
+    <path stroke-width="3.2" d="m9 226 80 1m312-4 106-2m11 0 8-1m-352 25 24 1m9 0h25m155-6 42-3"/>
+    <!-- A daisy on the windowsill -->
+    <path d="M468 168q13-43-3-75" stroke-width="4.6"/>
+    <path fill="#91b57b" d="M472 158c-26-3-38-16-36-38 25 2 32 17 36 38Zm1-7c1-25 20-36 38-35-2 20-14 34-38 35Z"/>
+    <path stroke-width="2.7" d="m473 151 21-20m-22 26-20-21"/>
+    <path fill="#fffdf2" d="M451 72c-10-23 14-33 19-8 14-16 32 1 11 15 26 6 15 30-5 19 1 25-25 23-22-1-20 15-33-9-10-15-24-11-8-31 7-10Z"/>
+    <circle fill="#ffc64c" cx="463" cy="83" r="11"/>
+    <path fill="#df8357" d="m439 173 9 45q17 7 43 1l7-46"/>
+    <path fill="#f69d69" d="M432 157q32 4 71 0l-1 17q-30 5-68 0Z"/>
+    <path stroke="#ffe9c3" stroke-width="5" d="m454 187 3 17"/>
+    <!-- Tail -->
+    <path fill="#fffdf3" d="M354 166c30-3 62-5 56-38-9-48 41-45 38 7-2 45-50 62-91 59Z"/>
+    <path fill="#ef9d4c" stroke="none" d="M411 137c0-15-7-30 6-39 17-11 32 11 29 38-12-5-22-5-35 1Z"/>
+    <path d="M410 128c-9-48 41-45 38 7m-34 16q16-1 24 9m-40 4q13 5 15 14" stroke-width="4.5"/>
+    <!-- Checked cushion -->
+    <path fill="url(#gingham)" d="M96 180c-13-21-9-27 19-22 75-31 231-24 299-1 30-7 37-1 22 22 8 12 4 26-6 34 21 31-2 23-19 17-60 15-222 18-298 2-26 11-38 6-23-17-8-9-7-24 6-35Z"/>
+    <path fill="#e79443" opacity=".48" stroke="none" d="M92 209c47 16 285 22 344-9l-8 13 8 18-25-4c-67 19-240 15-298 2l-25 6 6-19Z"/>
+    <path stroke-width="3" d="M92 207c80 18 294 16 341-5m-336-22 12 7m5 35 11-6m285-6 18 4"/>
+    <!-- Sleeping ginger cat -->
+    <path fill="#fffdf3" d="M179 163c-1-49 64-103 145-89 62 10 92 58 74 92-14 26-48 29-75 25l-115-1Z"/>
+    <path fill="#f2a055" stroke="none" d="M301 74c37 2 64 16 80 35-8 28-34 23-50 6-8 13-49 11-30-41Z"/>
+    <path d="M281 74c63-9 123 27 122 70m-85-65 3 12m18-7 3 11" stroke-width="4.6"/>
+    <path fill="#fffdf3" d="M382 148c-4 12-18 17-45 17-38-2-55-1-54 14 2 19 37 16 62 13 13 0 27-2 35-9"/>
+    <path stroke-width="3" d="M295 191q-3-5 1-10m9 12q-2-5 1-9"/>
+    <path fill="#fffdf3" d="M263 153q23 9 20 26c-1 16-33 18-49 14"/>
+    <path stroke-width="3" d="M263 192q3-6-1-10m11 7q2-6-2-9"/>
+    <path fill="#fffdf3" d="M104 137q-3-27 5-53c5-15 25 6 39 15q25-10 56-6c18-22 30-36 37-23q12 23 12 44c42 47-8 76-68 76-75 1-112-17-81-53Z"/>
+    <path fill="#f5a252" stroke="none" d="M174 94q14-2 31 1c16-19 28-34 34-24q12 24 12 44l7 10c-28 23-72 3-84-31Z"/>
+    <path fill="#ffb5a3" stroke="none" d="m115 116 3-25 19 15Zm102-17 15-20 7 27Z"/>
+    <path d="m123 143q10 10 21-2m63-5q11 9 21-3" stroke-width="5"/>
+    <path fill="#392d27" d="m172 148 6-1-2 4Z"/>
+    <path stroke-width="3.6" d="M176 151q-3 11-12 5m12-5q5 9 12 3m-78-2-21-2m20 12-18 5m150-21 22-5m-22 14 21 2"/>
+    <path stroke="#f4ab91" stroke-width="8" d="m129 159 8-1m83-6 9-1"/>
+    <path fill="#fffdf3" d="M164 181c6-8 26-11 35-1 17 24-41 32-38 8"/>
+    <path stroke-width="2.8" d="M175 200q-2-4 1-8m9 8q-2-5 0-8"/>
+    <!-- Tea break -->
+    <path fill="#92bdad" d="M44 185c-37-22-39 26 1 23l-1-11c-18 2-23-13-1-3Z"/>
+    <path fill="#add3bf" d="M36 172q28-4 59-1l-4 41q-4 22-48 11c-6-5-6-30-7-51Z"/>
+    <path fill="#b37451" d="M36 172c6-6 53-6 59-1 2 6-57 8-59 1Z" stroke-width="3.2"/>
+    <path fill="#fffced" stroke="none" d="M66 195c-8-10-19 0 0 13 17-12 12-24 0-13Z"/>
+    <path class="detail" stroke-width="3.5" d="M61 152c9-13-17-12-6-28m21 28c9-10-11-13-3-24"/>
+    <g class="detail" stroke-width="4.9">
+      <path d="m137 68 11-3-8 14 13-3m8-35 18-3-12 21 19-5m10-33 22-5-14 29 26-6"/>
+    </g>
+    <g fill="#ffcb57" stroke-width="3.2">
+      <use href="#spark" transform="translate(69 79) rotate(14) scale(.8)"/>
+      <use href="#spark" transform="translate(397 61) rotate(-8)"/>
+      <use href="#spark" transform="translate(369 43) scale(.52)"/>
+    </g>
+  </g>
+</svg>

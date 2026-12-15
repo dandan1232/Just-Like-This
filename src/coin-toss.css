@@ -1,0 +1,122 @@
+.coin-toss {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+
+.coin-stage {
+  padding: 28px 0 8px;
+  position: relative;
+}
+
+.coin-stage::before {
+  content: "";
+  position: absolute;
+  inset: auto 15% 0;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.coin-disc {
+  width: clamp(116px, 21vh, 154px);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--start));
+}
+
+.coin-disc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  backface-visibility: hidden;
+}
+
+.coin-disc svg:last-child {
+  transform: rotateX(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coin-disc.is-tossing {
+    animation: coin-flip var(--duration) linear forwards,
+      coin-rise calc(var(--duration) / 2) ease-out 2 alternate;
+  }
+
+  @keyframes coin-flip {
+    to { transform: rotateX(var(--end)); }
+  }
+
+  @keyframes coin-rise {
+    to { translate: 0 -28px; }
+  }
+}
+
+.coin-outcome {
+  display: grid;
+  align-items: center;
+  min-height: 36px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.coin-outcome strong {
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.coin-options {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.coin-options span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.coin-options small {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-options input {
+  width: 100%;
+  margin-top: 7px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.coin-options input::placeholder {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.coin-toss :focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.coin-toss .btn-primary {
+  min-width: 50%;
+  margin-top: 6px;
+}
+
+.coin-toss button[aria-disabled="true"] {
+  cursor: wait;
+  opacity: 0.75;
+}

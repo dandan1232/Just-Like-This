@@ -1,27 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BadgeCheck,
-  Bell,
-  Brain,
-  Check,
-  CloudSun,
-  Copy,
-  Frown,
-  Github,
-  Grid2X2,
-  Leaf,
-  MapPin,
-  MessageCircle,
-  MoonStar,
-  Plus,
-  Search,
-  Shirt,
-  Smile,
-  Sparkles,
-  ShoppingBag,
-  Utensils,
-  X,
+  Brain, Check, CloudSun, Copy, Frown, MapPin, Plus, Search, Smile, Sparkles, X,
 } from "lucide-react";
+import Home, { usePreference } from "./Home";
+import ToolArt from "./ToolArt";
+import CoinToss from "./CoinToss";
 
 const TRANSLATIONS = {
   zh: {
@@ -34,25 +17,34 @@ const TRANSLATIONS = {
       dark: "静夜",
     },
     hero: {
-      title: "生活很累",
-      titleMuted: "随便一点",
-      subtitle: "Keep it simple, keep it chill.",
+      title: "生活很累，",
+      highlight: "随便一点",
+      subtitle: "今天的小纠结，就交给运气吧。",
+      random: "随便来一个",
     },
     grid: {
-      coming: "还在开发",
-      comingDesc: "开发者去摸鱼了…",
-      label: "工具",
+      label: "工具分类",
+      all: "全部工具",
+      decide: "做个决定",
+      relax: "放松一下",
+      daily: "今日限定",
+      saved: "我的收藏",
+      save: "收藏",
+      unsave: "取消收藏",
+      empty: "点一下工具上的星星，就能在这里找到它。",
+      showAll: "看看全部工具",
     },
-    common: {
-      back: "返回主页",
-      close: "关闭",
-    },
+    close: "关闭",
     footer: {
       tagline: "\"就这样吧，挺好的。\"",
       copyright: "©念安-2026.01",
       contact: "与我联系",
     },
     tools: {
+      coin: {
+        title: "抛硬币",
+        desc: "两难的时候，交给重力",
+      },
       dinner: {
         title: "晚饭吃什么",
         desc: "解决人类终极难题",
@@ -62,8 +54,10 @@ const TRANSLATIONS = {
         resultLabel: "今日答案",
         rolling: "神灵感应中...",
         empty: "菜单空空",
-        poolLabel: "MENU POOL",
-        reset: "Reset",
+        poolLabel: "我的菜单",
+        reset: "恢复默认",
+        remove: "移除",
+        tips: "想多加几道菜？用逗号隔开就好。",
         defaultMenu: [
           "家常面",
           "牛肉饭",
@@ -229,7 +223,7 @@ const TRANSLATIONS = {
         ],
       },
       buy: {
-        title: "买不买决策姬",
+        title: "买不买",
         desc: "冲动消费冷静剂",
         cta: "给个痛快话",
         buy: "买!",
@@ -305,7 +299,7 @@ const TRANSLATIONS = {
         },
       },
       fish: {
-        title: "敲木鱼",
+        title: "赛博木鱼",
         desc: "心诚则灵，Bug 退散",
         cta: "敲一下",
         modes: ["Bug 退散", "需求不改", "会议收敛", "灵感涌现"],
@@ -314,8 +308,8 @@ const TRANSLATIONS = {
       },
       fortune: {
         title: "今日运势",
-        desc: "温柔治愈版小预测",
-        cta: "再测一次",
+        desc: "抽一签，看看今天的好运",
+        cta: "再抽一签",
         loading: "正在占卜今日能量…",
         fields: {
           energy: "能量",
@@ -382,7 +376,7 @@ const TRANSLATIONS = {
       },
       date: {
         title: "约会去哪儿",
-        desc: "写下地点，抽一张今天的约会目的地",
+        desc: "给约会加点随机性",
         placeholder: "如：[常熟]、[苏州中心]…",
         cta: "抽一下",
         rolling: "旋转中…",
@@ -416,7 +410,7 @@ const TRANSLATIONS = {
       },
       outfit: {
         title: "今日穿搭",
-        desc: "看天气来点不费脑的穿搭建议",
+        desc: "看天气，搭一身",
         location: {
           title: "定位与天气",
           use: "获取当前位置",
@@ -496,7 +490,7 @@ const TRANSLATIONS = {
       },
       persona: {
         title: "今日人设",
-        desc: "我不装了，我摊牌了。",
+        desc: "今天又是谁的分身",
         cta: "换一个人设",
         default: {
           title: "等待分配",
@@ -526,35 +520,45 @@ const TRANSLATIONS = {
       dark: "Night",
     },
     hero: {
-      title: "Life is heavy",
-      titleMuted: "Keep it simple",
-      subtitle: "Keep it simple, keep it chill.",
+      title: "Long day? ",
+      highlight: "Take it easy",
+      subtitle: "Leave the little decisions to luck.",
+      random: "Surprise me",
     },
     grid: {
-      coming: "Coming soon",
-      comingDesc: "Next tool is simmering.",
-      label: "Tool",
+      label: "Tool categories",
+      all: "All tools",
+      decide: "Decide",
+      relax: "Unwind",
+      daily: "Daily",
+      saved: "Favorites",
+      save: "Save",
+      unsave: "Unsave",
+      empty: "Tap the star on a tool to keep it here.",
+      showAll: "See all tools",
     },
-    common: {
-      back: "Back",
-      close: "Close",
-    },
+    close: "Close",
     footer: {
       tagline: "\"Just like this, it's fine.\"",
       copyright: "©Nianan-2026.01",
       contact: "Contact me",
     },
     tools: {
+      coin: {
+        title: "Flip a Coin",
+        desc: "Leave it to gravity.",
+      },
       dinner: {
-        title: "Dinner Decider",
-        desc: "A little randomness, less anxiety.",
+        title: "Dinner Pick",
+        desc: "Let fate cook.",
         cta: "Pick for me!",
         add: "Add",
         placeholder: "Add something you crave...",
         resultLabel: "Tonight",
         rolling: "Thinking",
         empty: "Menu empty",
-        tips: "Tip: remove tags to keep it light.",
+        tips: "Separate dishes with a comma.",
+        remove: "Remove",
         poolLabel: "MENU POOL",
         reset: "Reset",
         defaultMenu: [
@@ -722,8 +726,8 @@ const TRANSLATIONS = {
         ],
       },
       buy: {
-        title: "Buy or Not Muse",
-        desc: "No matter the result, you get an excuse.",
+        title: "Buy or Pass?",
+        desc: "A pause before checkout.",
         cta: "Make the call",
         buy: "Buy!",
         hold: "Don't buy!",
@@ -798,8 +802,8 @@ const TRANSLATIONS = {
         },
       },
       fish: {
-        title: "Cyber Wooden Fish",
-        desc: "Tap once, bugs walk away.",
+        title: "Wooden Fish",
+        desc: "Tap the bugs away.",
         cta: "Tap",
         modes: ["Bugs away", "Scope stable", "Meetings short", "Ideas flow"],
         responses: ["Merit +1", "Noise muted", "Bug left", "Breath steadier"],
@@ -807,8 +811,8 @@ const TRANSLATIONS = {
       },
       fortune: {
         title: "Daily Fortune",
-        desc: "A gentle, healing mini forecast.",
-        cta: "Refresh",
+        desc: "A little luck for today.",
+        cta: "Draw again",
         loading: "Tuning into your energy…",
         fields: {
           energy: "Energy",
@@ -874,8 +878,8 @@ const TRANSLATIONS = {
         ],
       },
       date: {
-        title: "Date Destination",
-        desc: "Type a location and draw today's date spot.",
+        title: "Date Ideas",
+        desc: "Pick a place for two.",
         placeholder: "e.g. [Changshu], [Suzhou Center]...",
         cta: "Spin",
         rolling: "Spinning…",
@@ -908,8 +912,8 @@ const TRANSLATIONS = {
         ],
       },
       outfit: {
-        title: "Outfit Today",
-        desc: "Weather-aware outfit ideas with zero brainpower.",
+        title: "What to Wear",
+        desc: "Dress for the weather.",
         location: {
           title: "Location & Weather",
           use: "Use my location",
@@ -974,7 +978,7 @@ const TRANSLATIONS = {
       },
       excuse: {
         title: "Exit Excuse",
-        desc: "Absurd yet coherent. Pressure down.",
+        desc: "Make a graceful exit.",
         cta: "Generate",
         copy: "Copy",
         copied: "Copied",
@@ -988,8 +992,8 @@ const TRANSLATIONS = {
         ],
       },
       persona: {
-        title: "Today Persona",
-        desc: "A light label for today.",
+        title: "Daily Persona",
+        desc: "Who are you today?",
         cta: "Draw again",
         default: {
           title: "Pending",
@@ -1010,81 +1014,6 @@ const TRANSLATIONS = {
     },
   },
 };
-
-const TOOL_CARDS = [
-  {
-    id: "dinner",
-    icon: Utensils,
-    glow: "rgba(255, 214, 187, 0.75)",
-    glow2: "rgba(255, 244, 232, 0.9)",
-    iconBg: "rgba(237, 178, 140, 0.9)",
-    iconInk: "#b2522c",
-  },
-  {
-    id: "buy",
-    icon: ShoppingBag,
-    glow: "rgba(212, 229, 255, 0.75)",
-    glow2: "rgba(236, 244, 255, 0.9)",
-    iconBg: "rgba(170, 203, 245, 0.9)",
-    iconInk: "#355b93",
-  },
-  {
-    id: "fish",
-    icon: Bell,
-    glow: "rgba(255, 236, 201, 0.75)",
-    glow2: "rgba(255, 249, 236, 0.9)",
-    iconBg: "rgba(250, 210, 146, 0.9)",
-    iconInk: "#a36f14",
-  },
-  {
-    id: "date",
-    icon: MapPin,
-    glow: "rgba(255, 215, 227, 0.75)",
-    glow2: "rgba(255, 238, 244, 0.9)",
-    iconBg: "rgba(248, 183, 201, 0.9)",
-    iconInk: "#9b2c4c",
-  },
-  {
-    id: "fortune",
-    icon: MoonStar,
-    glow: "rgba(255, 233, 196, 0.75)",
-    glow2: "rgba(255, 246, 224, 0.9)",
-    iconBg: "rgba(245, 211, 151, 0.9)",
-    iconInk: "#9a6b1c",
-  },
-  {
-    id: "outfit",
-    icon: Shirt,
-    glow: "rgba(204, 244, 227, 0.75)",
-    glow2: "rgba(232, 252, 244, 0.9)",
-    iconBg: "rgba(170, 225, 204, 0.9)",
-    iconInk: "#2f6a57",
-  },
-  {
-    id: "excuse",
-    icon: MessageCircle,
-    glow: "rgba(200, 236, 248, 0.75)",
-    glow2: "rgba(232, 248, 255, 0.9)",
-    iconBg: "rgba(158, 216, 238, 0.9)",
-    iconInk: "#2f6e86",
-  },
-  {
-    id: "persona",
-    icon: BadgeCheck,
-    glow: "rgba(236, 214, 242, 0.75)",
-    glow2: "rgba(246, 236, 250, 0.9)",
-    iconBg: "rgba(206, 174, 224, 0.9)",
-    iconInk: "#6a3b86",
-  },
-  {
-    id: "coming",
-    icon: Grid2X2,
-    glow: "rgba(230, 230, 230, 0.7)",
-    glow2: "rgba(245, 245, 245, 0.9)",
-    iconBg: "rgba(210, 210, 210, 0.9)",
-    iconInk: "#7b7b7b",
-  },
-];
 
 const WEATHER_THEMES = {
   clear: {
@@ -1325,6 +1254,7 @@ const getTempBand = (temp) => {
 };
 
 const getRandomItem = (items) => items[Math.floor(Math.random() * items.length)];
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const classNames = (...classes) => classes.filter(Boolean).join(" ");
 const getUniqueId = () =>
   `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -1338,42 +1268,16 @@ const formatDistance = (distance) => {
 const formatAmapError = (message, info) =>
   info ? `${message} (${info})` : message;
 
-const ToolContainer = ({ toolId, content, onBack, labels }) => {
-  if (!toolId) return null;
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[var(--bg)]/85 px-4 py-10 backdrop-blur-sm"
-      onClick={onBack}
-    >
-      <div
-        className="card w-full max-w-4xl p-6 md:p-8 animate-fadeUp max-h-[90vh] overflow-hidden"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex flex-wrap items-center justify-start gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="btn-ghost active:scale-95"
-          >
-            ← {labels.back}
-          </button>
-        </div>
-        <div className="mt-6 max-h-[70vh] overflow-y-auto pr-1">{content}</div>
-      </div>
-    </div>
-  );
-};
-
 function App() {
-  const [language, setLanguage] = useState("zh");
-  const [theme, setTheme] = useState("warm");
+  const [language, setLanguage] = usePreference("language", "zh", (v) => ["zh", "en"].includes(v));
+  const [theme, setTheme] = usePreference("theme", "warm", (v) => ["warm", "cool", "dark"].includes(v));
   const [activeTool, setActiveTool] = useState(null);
 
   const t = TRANSLATIONS[language];
 
-  const [menuItems, setMenuItems] = useState(t.tools.dinner.defaultMenu);
+  const [customMenu, setCustomMenu] = useState(null);
+  const menuItems = customMenu ?? t.tools.dinner.defaultMenu;
   const [menuInput, setMenuInput] = useState("");
-  const [menuTouched, setMenuTouched] = useState(false);
   const [rollingItem, setRollingItem] = useState("");
   const [dinnerResult, setDinnerResult] = useState("");
   const [isRolling, setIsRolling] = useState(false);
@@ -1411,6 +1315,8 @@ function App() {
   const [outfitCityQuery, setOutfitCityQuery] = useState("");
 
   const excuseIntervalRef = useRef(null);
+  const dinnerTimer = useRef(null);
+  const buyTimer = useRef(null);
   const excuseCopyTimeoutRef = useRef(null);
   const dateSpinIntervalRef = useRef(null);
   const dateSearchRef = useRef(0);
@@ -1418,20 +1324,10 @@ function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
-  }, [theme, language]);
+    document.title = t.appName;
+  }, [theme, language, t]);
 
   useEffect(() => {
-    if (!menuTouched) {
-      setMenuItems(t.tools.dinner.defaultMenu);
-    }
-    if (excuseIntervalRef.current) {
-      clearInterval(excuseIntervalRef.current);
-      excuseIntervalRef.current = null;
-    }
-    if (excuseCopyTimeoutRef.current) {
-      clearTimeout(excuseCopyTimeoutRef.current);
-      excuseCopyTimeoutRef.current = null;
-    }
     setExcuse(t.tools.excuse.default);
     setIsExcuseRolling(false);
     setExcuseCopied(false);
@@ -1440,11 +1336,9 @@ function App() {
     setBuyDecision(null);
     setIsBuyThinking(false);
     setRollingItem("");
+    setIsRolling(false);
+    dateSearchRef.current = 0;
     setDinnerResult("");
-    if (dateSpinIntervalRef.current) {
-      clearInterval(dateSpinIntervalRef.current);
-      dateSpinIntervalRef.current = null;
-    }
     setDateLocation("");
     setDateResult(null);
     setDateRolling(null);
@@ -1454,21 +1348,16 @@ function App() {
     setDatePlaces([]);
     setDatePlacesStatus("idle");
     setDatePlacesError("");
-  }, [language, menuTouched, t]);
 
-  useEffect(() => {
     return () => {
-      if (excuseIntervalRef.current) {
-        clearInterval(excuseIntervalRef.current);
-      }
-      if (excuseCopyTimeoutRef.current) {
-        clearTimeout(excuseCopyTimeoutRef.current);
-      }
-      if (dateSpinIntervalRef.current) {
-        clearInterval(dateSpinIntervalRef.current);
-      }
+      clearInterval(dinnerTimer.current);
+      clearTimeout(buyTimer.current);
+      clearInterval(excuseIntervalRef.current);
+      clearTimeout(excuseCopyTimeoutRef.current);
+      clearInterval(dateSpinIntervalRef.current);
+      dateSpinIntervalRef.current = null;
     };
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (activeTool === "fortune") {
@@ -1483,6 +1372,7 @@ function App() {
     if (activeTool !== "date" && dateSpinIntervalRef.current) {
       clearInterval(dateSpinIntervalRef.current);
       dateSpinIntervalRef.current = null;
+      setDateRolling(null);
       setIsDateSpinning(false);
     }
   }, [activeTool]);
@@ -1500,14 +1390,16 @@ function App() {
       .map((item) => item.trim())
       .filter(Boolean);
     if (!items.length) return;
-    setMenuItems((prev) => [...new Set([...prev, ...items])]);
+    setCustomMenu([...new Set([...items, ...menuItems])]);
     setMenuInput("");
-    setMenuTouched(true);
   };
 
   const handleRemoveMenu = (item) => {
-    setMenuItems((prev) => prev.filter((menu) => menu !== item));
-    setMenuTouched(true);
+    setCustomMenu(menuItems.filter((menu) => menu !== item));
+    if (item === dinnerResult) {
+      setDinnerResult("");
+      setRollingItem("");
+    }
   };
 
   const handleDinnerSpin = () => {
@@ -1515,13 +1407,13 @@ function App() {
     setIsRolling(true);
     setDinnerResult("");
     let ticks = 0;
-    const tickLimit = 15;
-    const interval = setInterval(() => {
+    const tickLimit = prefersReducedMotion() ? 1 : 15;
+    dinnerTimer.current = setInterval(() => {
       const pick = getRandomItem(menuItems);
       setRollingItem(pick);
       ticks += 1;
       if (ticks >= tickLimit) {
-        clearInterval(interval);
+        clearInterval(dinnerTimer.current);
         setDinnerResult(pick);
         setIsRolling(false);
       }
@@ -1529,16 +1421,17 @@ function App() {
   };
 
   const handleMenuReset = () => {
-    setMenuItems(t.tools.dinner.defaultMenu);
+    setCustomMenu(null);
     setMenuInput("");
-    setMenuTouched(false);
+    setDinnerResult("");
+    setRollingItem("");
   };
 
   const handleBuyDecision = () => {
     if (isBuyThinking) return;
     setIsBuyThinking(true);
     setBuyDecision(null);
-    setTimeout(() => {
+    buyTimer.current = setTimeout(() => {
       const buy = Math.random() > 0.5;
       const reasonPool = buy ? t.tools.buy.reasons.buy : t.tools.buy.reasons.hold;
       setBuyDecision({
@@ -1573,6 +1466,7 @@ function App() {
         throw new Error("Geo request failed");
       }
       const geoData = await geoResponse.json();
+      if (dateSearchRef.current !== requestId) return;
       if (geoData?.status !== "1") {
         setDatePlaces([]);
         setDatePlacesStatus("error");
@@ -1598,6 +1492,7 @@ function App() {
         throw new Error("Around request failed");
       }
       const aroundData = await aroundResponse.json();
+      if (dateSearchRef.current !== requestId) return;
       if (aroundData?.status !== "1") {
         setDatePlaces([]);
         setDatePlacesStatus("error");
@@ -1616,9 +1511,6 @@ function App() {
           };
         })
         .filter((poi) => poi.name);
-      if (dateSearchRef.current !== requestId) {
-        return;
-      }
       if (!places.length) {
         setDatePlacesStatus("empty");
         return;
@@ -1642,6 +1534,7 @@ function App() {
       clearInterval(dateSpinIntervalRef.current);
       dateSpinIntervalRef.current = null;
     }
+    dateSearchRef.current = 0;
     setIsDateSpinning(true);
     setDateResult(null);
     setDateResultLocation(location);
@@ -1650,11 +1543,12 @@ function App() {
     setDatePlaces([]);
     let count = 0;
     const categories = t.tools.date.categories;
+    const tickLimit = prefersReducedMotion() ? 1 : 12;
     const interval = setInterval(() => {
       const pick = getRandomItem(categories);
       setDateRolling(pick);
       count += 1;
-      if (count >= 12) {
+      if (count >= tickLimit) {
         clearInterval(interval);
         dateSpinIntervalRef.current = null;
         setDateResult(pick);
@@ -1670,8 +1564,8 @@ function App() {
     const rect = event.currentTarget.getBoundingClientRect();
     const pop = {
       id: getUniqueId(),
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: event.detail === 0 ? rect.width / 2 : event.clientX - rect.left,
+      y: event.detail === 0 ? rect.height / 2 : event.clientY - rect.top,
       text: getRandomItem(t.tools.fish.responses),
     };
     setMerit((prev) => prev + 1);
@@ -1693,10 +1587,11 @@ function App() {
     setExcuse(null);
     setIsExcuseRolling(true);
     let count = 0;
+    const tickLimit = prefersReducedMotion() ? 1 : 9;
     const interval = setInterval(() => {
       setExcuse(getRandomItem(t.tools.excuse.pool));
       count += 1;
-      if (count > 8) {
+      if (count >= tickLimit) {
         clearInterval(interval);
         excuseIntervalRef.current = null;
         setIsExcuseRolling(false);
@@ -1853,6 +1748,7 @@ function App() {
 
   const toolContent = useMemo(() => {
     if (!activeTool) return null;
+    if (activeTool === "coin") return <CoinToss language={language} />;
 
     if (activeTool === "dinner") {
       const hasMenu = menuItems.length > 0;
@@ -1862,19 +1758,12 @@ function App() {
         : t.tools.dinner.empty;
       return (
         <div className="space-y-6 md:space-y-8">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter md:text-3xl">
-              {t.tools.dinner.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.dinner.desc}
-            </p>
-          </div>
           <div className="flex flex-col items-center gap-5">
             <div className={classNames("dinner-note-wrap", isRolling && "is-rolling")}>
               <div className={classNames("dinner-note-base", isRolling && "animate-pulse")} />
               <div className="dinner-note-card">
                 <p
+                  aria-live={isRolling ? "off" : "polite"}
                   className={classNames(
                     "dinner-note-text",
                     isRolling && "blur-[2px]",
@@ -1911,7 +1800,7 @@ function App() {
                 type="button"
                 className="menu-reset"
                 onClick={handleMenuReset}
-                disabled={!menuItems.length}
+                disabled={isRolling}
               >
                 {t.tools.dinner.reset}
               </button>
@@ -1924,6 +1813,8 @@ function App() {
                     <button
                       type="button"
                       onClick={() => handleRemoveMenu(item)}
+                      disabled={isRolling}
+                      aria-label={`${t.tools.dinner.remove} ${item}`}
                       className="rounded-full p-1 text-[var(--muted)] transition hover:text-[var(--accent-strong)] active:scale-95"
                     >
                       <X size={12} />
@@ -1940,6 +1831,10 @@ function App() {
                 value={menuInput}
                 onChange={(event) => setMenuInput(event.target.value)}
                 placeholder={t.tools.dinner.placeholder}
+                aria-label={t.tools.dinner.placeholder}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) handleAddMenu();
+                }}
               />
               <button
                 type="button"
@@ -1961,8 +1856,7 @@ function App() {
       const decisionColor =
         buyTone === "buy" ? "text-emerald-500" : buyTone === "hold" ? "text-rose-500" : "";
       const decisionIcon =
-        buyTone === "buy" ? <Smile size={38} /> : buyTone === "hold" ? <Frown size={38} /> : null;
-      const decisionText = buyDecision?.result || "?";
+        buyTone === "buy" ? <Smile size={80} /> : buyTone === "hold" ? <Frown size={80} /> : null;
       const reasonText = isBuyThinking
         ? t.tools.buy.thinking
         : buyDecision
@@ -1970,14 +1864,11 @@ function App() {
           : t.tools.buy.hint;
       return (
         <div className="space-y-6">
-          <div className="relative text-center">
-            <h2 className="buy-title">{t.tools.buy.title}</h2>
-          </div>
-          <div className="buy-panel">
+          <div className="buy-panel" role="status">
             <div className={classNames("buy-face", decisionColor, isBuyThinking && "animate-pulse")}>
-              {decisionIcon || <span className="buy-face-placeholder">?</span>}
+              {decisionIcon || <ToolArt id="buy" />}
             </div>
-            <p className={classNames("buy-decision", decisionColor)}>{decisionText}</p>
+            {buyDecision && <p className={classNames("buy-decision", decisionColor)}>{buyDecision.result}</p>}
             <p className="buy-reason">“{reasonText}”</p>
           </div>
           <div className="flex justify-center">
@@ -1997,14 +1888,6 @@ function App() {
     if (activeTool === "fish") {
       return (
         <div className="space-y-4 text-center">
-          <div className="relative">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.fish.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.fish.desc}
-            </p>
-          </div>
           <div className="flex flex-wrap justify-center gap-2">
             {t.tools.fish.modes.map((mode, index) => (
               <button
@@ -2037,9 +1920,7 @@ function App() {
                   {pop.text}
                 </span>
               ))}
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--accent-soft)] text-3xl">
-                🔔
-              </div>
+              <ToolArt id="fish" />
               <div>
                 <p className="text-sm text-[var(--muted)]">{t.tools.fish.modes[fishModeIndex]}</p>
                 <p className="text-lg font-semibold">{t.tools.fish.cta}</p>
@@ -2067,41 +1948,23 @@ function App() {
           : "";
       return (
         <div className="space-y-6">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.date.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.date.desc}
-            </p>
-          </div>
           <div className="fortune-stage">
             <div className="date-card border-2 border-dashed border-rose-200 bg-rose-50">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 text-rose-600">
-                    <MapPin size={16} />
-                    <span className="text-xs font-semibold uppercase tracking-[0.35em]">
-                      {t.tools.date.title}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-rose-500/80">
-                    {t.tools.date.desc}
-                  </p>
-                </div>
-                <span className="chip text-rose-500">{t.tools.date.resultLabel}</span>
-              </div>
-              <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center">
                 <div className="relative flex-1">
                   <MapPin
                     size={16}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-rose-300"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--rose)]"
                   />
                   <input
-                    className="date-input w-full rounded-full border border-rose-200 bg-white/80 py-2.5 pl-10 pr-4 text-sm text-rose-700 placeholder:text-rose-300 focus:border-rose-200 focus:ring-2 focus:ring-rose-100 transition-all"
+                    className="date-input w-full rounded-full border border-rose-200 bg-white/80 py-2.5 pl-10 pr-4 text-sm text-[var(--rose)] placeholder:text-[var(--muted)] focus:border-rose-200 focus:ring-2 focus:ring-rose-100 transition-all"
                     value={dateLocation}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.nativeEvent.isComposing) handleDateSpin();
+                    }}
                     onChange={(event) => setDateLocation(event.target.value)}
                     placeholder={t.tools.date.placeholder}
+                    aria-label={t.tools.date.placeholder}
                   />
                 </div>
                 <button
@@ -2121,12 +1984,12 @@ function App() {
                     isDateSpinning && "blur-[1px] scale-95"
                   )}
                 >
-                  <p className="text-[0.65rem] uppercase tracking-[0.3em] text-rose-400">
+                  <p className="text-[0.75rem] uppercase tracking-[0.13em] text-[var(--rose)]">
                     {t.tools.date.slotLabel}
                   </p>
                   <p
                     className={classNames(
-                      "mt-2 text-xl font-bold text-rose-600",
+                      "mt-2 text-xl font-bold text-[var(--rose)]",
                       isDateSpinning && "animate-pulse"
                     )}
                   >
@@ -2134,15 +1997,15 @@ function App() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[0.65rem] uppercase tracking-[0.3em] text-rose-400">
+                  <p className="text-[0.75rem] uppercase tracking-[0.13em] text-[var(--rose)]">
                     {t.tools.date.resultLabel}
                   </p>
                   {dateResult && resultText ? (
-                    <div key={dateSeed} className="date-result animate-popIn text-rose-600">
+                    <div key={dateSeed} className="date-result animate-popIn text-[var(--rose)]">
                       {resultText}
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs text-rose-400">
+                    <p className="mt-2 text-xs text-[var(--rose)]">
                       {t.tools.date.resultHint}
                     </p>
                   )}
@@ -2150,22 +2013,22 @@ function App() {
               </div>
               <div className="mt-5 date-places">
                 <div className="date-places-head">
-                  <span className="text-[0.65rem] uppercase tracking-[0.3em] text-rose-400">
+                  <span className="text-[0.75rem] uppercase tracking-[0.13em] text-[var(--rose)]">
                     {t.tools.date.poiTitle}
                   </span>
-                  <span className="chip text-rose-500">{t.tools.date.poiRadius}</span>
+                  <span className="chip text-[var(--rose)]">{t.tools.date.poiRadius}</span>
                 </div>
                 {datePlacesStatus === "idle" && (
-                  <p className="text-xs text-rose-400">{t.tools.date.poiHint}</p>
+                  <p className="text-xs text-[var(--rose)]">{t.tools.date.poiHint}</p>
                 )}
                 {datePlacesStatus === "loading" && (
-                  <p className="text-xs text-rose-500/80">{t.tools.date.poiLoading}</p>
+                  <p className="text-xs text-[var(--rose)]">{t.tools.date.poiLoading}</p>
                 )}
                 {datePlacesStatus === "empty" && (
-                  <p className="text-xs text-rose-400">{t.tools.date.poiEmpty}</p>
+                  <p className="text-xs text-[var(--rose)]">{t.tools.date.poiEmpty}</p>
                 )}
                 {datePlacesStatus === "error" && (
-                  <p className="text-xs text-rose-400">
+                  <p className="text-xs text-[var(--rose)]">
                     {datePlacesError || t.tools.date.poiError}
                   </p>
                 )}
@@ -2194,14 +2057,6 @@ function App() {
     if (activeTool === "fortune") {
       return (
         <div className="space-y-5">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.fortune.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.fortune.desc}
-            </p>
-          </div>
           <div className="fortune-stage">
             {fortune ? (
               <div key={fortuneSeed} className="fortune-card animate-popIn">
@@ -2209,7 +2064,7 @@ function App() {
                   <span className="chip">{t.tools.fortune.fields.keyword}</span>
                   <span className="fortune-keyword">{fortune.keyword}</span>
                 </div>
-                <h3 className="fortune-title">{fortune.title}</h3>
+                <h3 aria-live="polite" className="fortune-title">{fortune.title}</h3>
                 <p className="fortune-note">{fortune.note}</p>
                 <div className="fortune-grid">
                   <div className="fortune-item">
@@ -2237,6 +2092,19 @@ function App() {
                 <p className="text-sm text-[var(--muted)]">{t.tools.fortune.loading}</p>
               </div>
             )}
+          </div>
+          <div className="flex justify-center">
+            <button
+              type="button"
+              className="btn-primary active:scale-95"
+              onClick={() => {
+                setFortune(getRandomItem(t.tools.fortune.pool.filter((entry) => entry !== fortune)));
+                setFortuneSeed((prev) => prev + 1);
+              }}
+            >
+              <Sparkles size={16} />
+              {t.tools.fortune.cta}
+            </button>
           </div>
         </div>
       );
@@ -2302,14 +2170,6 @@ function App() {
       const outfitSuggestions = suggestions.filter(Boolean).slice(0, 8);
       return (
         <div className="space-y-6">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.outfit.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.outfit.desc}
-            </p>
-          </div>
           <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
             <div className="outfit-panel space-y-4">
               <div className="flex items-start justify-between gap-3">
@@ -2358,8 +2218,9 @@ function App() {
                       value={outfitCityQuery}
                       onChange={(event) => setOutfitCityQuery(event.target.value)}
                       placeholder={t.tools.outfit.location.manualPlaceholder}
+                      aria-label={t.tools.outfit.location.manualLabel}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing && !isOutfitBusy) {
                           event.preventDefault();
                           void handleOutfitCitySearch();
                         }
@@ -2477,14 +2338,6 @@ function App() {
         excuse ?? (isExcuseRolling ? "" : t.tools.excuse.default);
       return (
         <div className="space-y-4">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.excuse.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.excuse.desc}
-            </p>
-          </div>
           <div className="excuse-wrap">
             <div className="excuse-card text-lg font-serif">
               <div className="excuse-body">
@@ -2528,14 +2381,6 @@ function App() {
       const personaCard = persona || t.tools.persona.default;
       return (
         <div className="space-y-4">
-          <div className="relative text-center">
-            <h2 className="mt-3 text-2xl font-black tracking-tighter">
-              {t.tools.persona.title}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)] font-serif">
-              {t.tools.persona.desc}
-            </p>
-          </div>
           <div className="persona-stage">
             <div key={personaSeed} className="persona-card animate-popIn">
               <div className="persona-emoji text-8xl leading-none">
@@ -2574,6 +2419,7 @@ function App() {
     dinnerResult,
     excuse,
     excuseCopied,
+    isBuyThinking,
     isDateSpinning,
     isExcuseRolling,
     fortune,
@@ -2597,26 +2443,8 @@ function App() {
     t,
   ]);
 
-  const handleOpenTool = (id) => {
-    if (id === "coming") return;
-    setActiveTool(id);
-  };
-
-  const handleCloseTool = () => {
-    setActiveTool(null);
-  };
-
-  const handleLangCycle = () => {
-    setLanguage((prev) => (prev === "zh" ? "en" : "zh"));
-  };
-
-  const handleThemeCycle = () => {
-    const order = ["warm", "cool", "dark"];
-    setTheme((prev) => order[(order.indexOf(prev) + 1) % order.length]);
-  };
-
   return (
-    <div className="app-shell font-sans">
+    <div className="app-shell">
       <style>{`
         @keyframes floatUp {
           0% {
@@ -2647,159 +2475,17 @@ function App() {
           will-change: transform, opacity;
         }
       `}</style>
-      <div
-        className={classNames(
-          "relative z-10 min-h-screen px-4 pb-16 pt-8 transition-all duration-500 md:px-10",
-          activeTool ? "opacity-0 blur-sm pointer-events-none" : "opacity-100"
-        )}
+      <Home
+        t={t}
+        language={language}
+        setLanguage={setLanguage}
+        theme={theme}
+        setTheme={setTheme}
+        activeTool={activeTool}
+        setActiveTool={setActiveTool}
       >
-        <div className="sticky top-5 z-20 mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={handleCloseTool}
-            className="group flex items-center gap-2 rounded-full border border-stone-200 bg-white/70 pl-0 pr-3 py-0 shadow-sm backdrop-blur-xl"
-            aria-label={t.appName}
-          >
-            <span className="flex h-9 w-9 items-center justify-center">
-              <Leaf
-                size={18}
-                className="text-stone-700 transition-transform duration-200 group-hover:rotate-12"
-              />
-            </span>
-            <span className="text-sm font-semibold text-stone-700">{t.appName}</span>
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleLangCycle}
-              aria-label={t.nav.settings}
-              title={t.nav.settings}
-              className="nav-btn"
-            >
-              <span role="img" aria-hidden="true">
-                🌐
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleThemeCycle}
-              aria-label={t.nav.theme}
-              title={t.nav.theme}
-              className="nav-btn"
-            >
-              <span role="img" aria-hidden="true">
-                🎨
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <section className="mx-auto mt-14 max-w-6xl">
-          <div className="flex flex-col gap-3 text-center">
-            <h1 className="font-display text-4xl font-black leading-tight tracking-tight md:text-6xl lg:text-7xl">
-              <span className="text-[var(--ink)]">{t.hero.title}</span>
-              <span className="text-[var(--accent)]">.</span>
-              <span className="block text-[var(--muted-strong)]">
-                {t.hero.titleMuted}
-                <span className="text-[var(--muted-strong)]">.</span>
-              </span>
-            </h1>
-            <p className="text-sm text-[var(--muted)] md:text-base">
-              {t.hero.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-12 grid auto-rows-[230px] gap-6 sm:grid-cols-2 md:auto-rows-[255px] lg:grid-cols-3">
-            {TOOL_CARDS.map((tool, index) => {
-              const content =
-                tool.id === "coming"
-                  ? { title: t.grid.coming, desc: t.grid.comingDesc }
-                  : t.tools[tool.id];
-              const Icon = tool.icon;
-              const isComing = tool.id === "coming";
-              const cardClassName = classNames(
-                "tool-card group flex h-full flex-col justify-between overflow-hidden p-7 text-left transition-all duration-300 animate-fadeUp hover:-translate-y-1 hover:scale-[1.01] active:scale-[0.98]",
-                isComing && "opacity-80"
-              );
-              const cardStyle = {
-                animationDelay: `${index * 80}ms`,
-                "--card-glow": tool.glow,
-                "--card-glow-2": tool.glow2,
-                "--icon-bg": tool.iconBg,
-                "--icon-ink": tool.iconInk,
-              };
-              const cardContent = (
-                <>
-                  <div className="flex items-center justify-between">
-                    <div className="tool-icon flex h-11 w-11 items-center justify-center rounded-2xl transition group-hover:scale-105">
-                      <Icon size={20} />
-                    </div>
-                    {!isComing && (
-                      <div className="tool-arrow text-[var(--muted)]">
-                        <span role="img" aria-label="go">
-                          ➔
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="tool-text mt-6 space-y-2">
-                    <h3 className="text-2xl font-black tracking-tight">{content.title}</h3>
-                    <p className="text-sm text-[var(--muted)]">{content.desc}</p>
-                  </div>
-                </>
-              );
-              if (isComing) {
-                return (
-                  <a
-                    key={tool.id}
-                    href="https://github.com/dandan1232/Just-Like-This"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cardClassName}
-                    style={cardStyle}
-                  >
-                    {cardContent}
-                  </a>
-                );
-              }
-              return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => handleOpenTool(tool.id)}
-                  className={cardClassName}
-                  style={cardStyle}
-                >
-                  {cardContent}
-                </button>
-              );
-            })}
-          </div>
-
-          <footer className="mt-20 text-center text-stone-300 text-[20px] font-medium italic">
-            {t.footer.tagline}
-            <div className="mt-3 flex items-center justify-center gap-3 text-xs font-medium not-italic text-stone-300">
-              <span>{t.footer.copyright}</span>
-              <a
-                href="https://github.com/dandan1232/Just-Like-This"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-stone-400 transition hover:text-stone-500"
-              >
-                {t.footer.contact}
-                <Github size={14} />
-              </a>
-            </div>
-          </footer>
-        </section>
-      </div>
-
-      <ToolContainer
-        toolId={activeTool}
-        content={toolContent}
-        onBack={handleCloseTool}
-        labels={t.common}
-      />
+        {toolContent}
+      </Home>
     </div>
   );
 }
