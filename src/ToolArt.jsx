@@ -11,6 +11,143 @@ function Shine({ x, y, scale = 1 }) {
 }
 
 const drawings = {
+  wheel: (
+    <>
+      <path d="m68 81-12 34h49L92 81" fill="#f28b60" />
+      <rect x="43" y="111" width="74" height="12" rx="6" fill="#ffcd65" />
+      <circle cx="80" cy="63" r="51" fill="#fffaf0" />
+      <g strokeWidth="2.5">
+        {["#ffd265", "#f59385", "#a2d6b8", "#c0adf3", "#ffe69a", "#94c6ea", "#ffa769", "#fbbbd2"].map((fill, i) =>
+          <path key={fill} transform={`rotate(${i*45} 80 63)`} fill={fill} d="M80 63V19a44 44 0 0 1 31.11 12.89Z" />
+        )}
+      </g>
+      <circle cx="80" cy="63" r="11" fill="#fff9da" />
+      <path d="M80 34C76 29 61 8 80 8s4 20 0 26Z" fill="#f37861" />
+      <path d="m24 29-7-7m4 21-12-2m125 45 9 6m-17 5 3 7" />
+      <Shine x={141} y={41} scale={.83} />
+    </>
+  ),
+  pay: (
+    <>
+      <path fill="#f8a18d" d="M33 54Q20 54 19 39q-2-8 7-7c12 3 3 20-9 20" />
+      <path fill="#ffb8a3" d="M106 43q12-18 20-13l-2 26 9 9 12 2-3 24-14 2q-5 10-14 13l-2 14H94l-3-10H62l-3 10H40l-2-16C2 78 29 29 82 38Z" />
+      <path fill="#ec8b7e" d="M97 56q-3-23-15-24c-4 2-4 17 5 24" />
+      <path d="M47 57q10-7 24-5m41 18v4m23 1v5" strokeWidth="5"/>
+      <path stroke="#ff8f80" strokeWidth="7" d="M101 81h8" />
+      <path stroke="#fff4df" strokeWidth="6" d="M35 72q1-5 5-9" />
+      <g transform="rotate(-13 59 26)">
+        <circle fill="#ffcd52" cx="59" cy="26" r="21"/>
+        <path strokeWidth="3" d="m51 17 8 9 8-9m-15 9h14m-14 5h14m-7-4v10" />
+      </g>
+      <Shine x={18} y={94} scale={.75} />
+      <Shine x={103} y={20} scale={.7} />
+    </>
+  ),
+  countdown: (
+    <g transform="rotate(8 80 70)">
+      <path d="m47 106-10 13m73-12 10 12" strokeWidth="9"/>
+      <path d="M80 29V16m-7 0h14m-29 27-9-11m52 11 10-11" />
+      <path d="M24 43Q13 20 41 14q12-2 16 6Zm79-24q8-13 25-2t8 26Z" fill="#ffc454" />
+      <circle cx="80" cy="73" r="48" fill="#f79369"/>
+      <circle cx="80" cy="73" r="39" fill="#fff8e5" />
+      <path d="M80 42v4m0 55v4M48 73h4m56 0h4m-45-16 13 16 16-8" strokeWidth="4.5"/>
+      <circle cx="80" cy="73" r="3" fill="#392d27"/>
+      <path d="M69 86q10 11 21 0" strokeWidth="3" />
+      <path stroke="#faad91" strokeWidth="5" d="M59 83h2m37 0h2"/>
+      <path d="m17 60-8-1m12 13L9 76m121-17 9-4m-7 15 11 2" />
+    </g>
+  ),
+  shred: (
+    <>
+      <path d="m33 62-4-11q0-9 8-9l85 1q10 1 8 12l-1 9" fill="#ae99d6" />
+      <path d="M48 53 44 12q22-2 53 0l15 15v28Z" fill="#fffdf0"/>
+      <path d="m97 12-1 17 16-2" fill="#fbd57b" />
+      <path d="M62 31v3m19-4v3m-15 10q7-7 13-1" strokeWidth="3.3" />
+      <rect x="19" y="52" width="122" height="50" rx="12" fill="#c5b1ee" />
+      <path fill="#796697" d="M38 83h85v11H38Z"/>
+      <circle cx="121" cy="67" r="5" fill="#b4df94" strokeWidth="2.8" />
+      <path strokeWidth="2.5" fill="#fffdf0" d="m43 89 13 1-4 28-14-3Zm18 1h14l-1 35-14-1Zm20 0h13l5 25-13 3Zm18-1h14l7 31-14 3Z"/>
+      <path strokeWidth="3" d="m32 31-7-9m4 20-12-3m115-6 8-9"/>
+    </>
+  ),
+  drink: (
+    <g transform="rotate(9 80 70)">
+      <path fill="#85bb9e" d="m79 42 5-35 11 2-6 32Z"/>
+      <path d="m38 46 13 69q35 13 63-1l8-69" fill="#fff5d9" />
+      <path fill="#e4aa70" stroke="none" d="M44 63q20-8 39 0t34-1l-5 51q-26 12-59 1Z"/>
+      <path fill="#fffaea" d="M34 35q48-7 92 0l2 12q-46 6-96 0Z"/>
+      <path d="M49 54 54 81" stroke="#fffdf1" strokeWidth="5"/>
+      <path d="m65 77 .2 4m30-4v4m-21 4q7 8 13 0" strokeWidth="4.5" />
+      <path d="M62 87h3m30 0h3" stroke="#ed8164" strokeWidth="5"/>
+      <path d="M62 106h.2m10-6h.2m23 6h.2m-13 5h.2m22-13h.2m-41 16h.2" strokeWidth="10"/>
+      <Shine x={29} y={84} /><Shine x={133} y={65} scale={.8} />
+      <path d="m43 21-5-9m19 7 1-11" />
+    </g>
+  ),
+  bubbles: (
+    <g transform="rotate(-10 80 70)">
+      <rect x="28" y="20" width="102" height="102" rx="13" fill="#d7f3ff" />
+      {Array.from({ length: 9 }, (_, i) =>
+        <g key={i} transform={`translate(${49 + i % 3 * 30} ${41 + Math.floor(i / 3) * 30})`}>
+          {i === 2 ?
+            <path d="m0-9 1-12m6 14 10-10M10 0l13 3M-8-7l-7-5m10 23-3 6m14-8 6 6" /> :
+            <>
+              <circle r="12" fill={i===4 ? "#ffb498" : "#9dd9ee"} strokeWidth="2.7"/>
+              <path d="M-6-2q1-4 6-4" stroke="#fff" />
+            </>
+          }
+        </g>
+      )}
+      <Shine x={14} y={57} scale={.7}/><Shine x={144} y={97} />
+    </g>
+  ),
+  noise: (
+    <>
+      <path d="M26 81c-9-86 115-88 108 0h-12q0-47-43-48T38 81Z" fill="#92bfb0"/>
+      <g fill="#83b9a6">
+        <path d="M35 63q-31 3-19 36t35 14Z"/>
+        <path d="M125 63q31 3 19 36t-35 14Z"/>
+      </g>
+      <g fill="#fff5d8">
+        <rect x="36" y="60" width="18" height="58" rx="8" transform="rotate(-14 45 89)"/>
+        <rect x="107" y="60" width="18" height="58" rx="8" transform="rotate(14 116 89)"/>
+      </g>
+      <path d="M77 96 73 66l18-9 5 27" />
+      <ellipse cx="71" cy="97" rx="7" ry="5" fill="#392d27"/>
+      <ellipse cx="90" cy="86" rx="7" ry="5" fill="#392d27"/>
+      <Shine x={22} y={32} scale={.75}/><Shine x={136} y={31}/>
+    </>
+  ),
+  party: (
+    <>
+      <g transform="rotate(-16 63 75)">
+        <rect x="27" y="27" width="68" height="86" rx="10" fill="#fff9ea" />
+        <path fill="#f38279" d="M59 89Q24 59 41 53q10-4 18 7 10-14 20-6T59 89Z"/>
+        <path d="M38 39h3m40 64h3"/>
+      </g>
+      <g transform="rotate(13 100 73)">
+        <rect x="71" y="31" width="65" height="87" rx="10" fill="#abc9ef" />
+        <path fill="#ffd953" d="M116 45 86 76l15 1-8 25 29-35h-14Z" />
+        <path d="m82 44 3 0m37 62h3"/>
+      </g>
+      <path d="M92 14V6m13 12 6-9m-31 8-5-7" />
+    </>
+  ),
+  bin: (
+    <>
+      <path d="m37 62 11 55q31 9 63 0l12-55Z" fill="#79b8a5"/>
+      <path fill="#fff8e7" d="m51 60 1-19 12-9 15 5 12-10 20 17-2 17Z"/>
+      <path d="m64 33 1 14 10 4 6-12m12-4 6 9-7 9" strokeWidth="2.5"/>
+      <rect x="30" y="55" width="99" height="14" rx="6" fill="#bde3c3"/>
+      <path d="M62 81l3 24m15-23v25m19-26-4 24" />
+      <g transform="rotate(-30 23 44)">
+        <path d="M46 32V21h21v11" />
+        <rect x="15" y="30" width="84" height="12" rx="5" fill="#94cbb0"/>
+      </g>
+      <path d="m119 40 7-10m1 17 11-5" />
+      <Shine x={26} y={99} scale={.7} />
+    </>
+  ),
   dinner: (
     <>
       <path strokeWidth="3.2" d="M43 40c-11-10 8-12 0-21m13 16c-8-9 6-10 1-19" />

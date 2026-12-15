@@ -1,25 +1,39 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ChevronDown, Cloud, Dices, Github, Globe2, LayoutGrid,
+  ArrowRight, Briefcase, ChevronDown, Cloud, Dices, Github, Globe2, LayoutGrid,
   Moon, Smile, Sparkles, Star, Sun, Waypoints, X,
 } from "lucide-react";
 import ToolArt from "./ToolArt";
 import cat from "./cat.svg";
-import nap from "./nap.svg";
+import { NapCat } from "./Companion";
+import Extras from "./Extras";
 
 const tools = [
   { id: "dinner", category: "decide", color: "#ffe6d0" },
-  { id: "buy", category: "decide", color: "#e1edfa" },
+  { id: "wheel", category: "decide", color: "#e1edfa" },
   { id: "fish", category: "relax", color: "#ffefbd" },
+  { id: "pay", category: "work", color: "#fce0e3" },
+  { id: "countdown", category: "work", color: "#def1e5" },
+  { id: "shred", category: "relax", color: "#ebe4fa" },
+  { id: "buy", category: "decide", color: "#e1edfa" },
+  { id: "drink", category: "decide", color: "#ffe2d5" },
+  { id: "coin", category: "decide", color: "#fff0ca" },
   { id: "date", category: "decide", color: "#fce0e3" },
   { id: "fortune", category: "daily", color: "#ebe4fa" },
   { id: "outfit", category: "daily", color: "#def1e5" },
-  { id: "coin", category: "decide", color: "#fff0ca" },
-  { id: "excuse", category: "relax", color: "#dff0f4" },
+  { id: "bubbles", category: "relax", color: "#dff0f4" },
+  { id: "noise", category: "relax", color: "#fff0ca" },
+  { id: "party", category: "relax", color: "#fce0e3" },
   { id: "persona", category: "daily", color: "#ffe2d5" },
+  { id: "excuse", category: "work", color: "#dff0f4" },
+  { id: "bin", category: "relax", color: "#def1e5" },
 ];
 
-const filters = { all: LayoutGrid, decide: Waypoints, relax: Smile, daily: Sparkles, saved: Star };
+const filters = { all: LayoutGrid, decide: Waypoints, work: Briefcase, relax: Smile, daily: Sparkles, saved: Star };
+const shortFilters = {
+  zh: { all: "全部", decide: "决定", work: "摸鱼", relax: "放松", daily: "今日" },
+  en: { all: "All", decide: "Pick", work: "Work", relax: "Chill", daily: "Daily" },
+};
 const themes = { warm: Sun, cool: Cloud, dark: Moon };
 
 export function usePreference(name, fallback, isValid) {
@@ -92,7 +106,7 @@ function ToolDialog({ id, t, onClose, children }) {
   );
 }
 
-export default function Home({ t, language, setLanguage, theme, setTheme, activeTool, setActiveTool, children }) {
+export default function Home({ t, language, setLanguage, theme, setTheme, activeTool, setActiveTool, companion, children }) {
   const [filter, setFilter] = useState("all");
   const [favorites, setFavorites] = usePreference("favorites", [], Array.isArray);
   const visible = tools.filter(({ id, category }) =>
@@ -130,6 +144,7 @@ export default function Home({ t, language, setLanguage, theme, setTheme, active
             options={{ warm: t.nav.warm, cool: t.nav.cool, dark: t.nav.dark }}
             onChange={setTheme}
           />
+          <Extras language={language} openTool={setActiveTool} />
         </div>
       </header>
 
@@ -151,7 +166,7 @@ export default function Home({ t, language, setLanguage, theme, setTheme, active
               {t.hero.random}
             </button>
           </div>
-          <img className="nap" src={nap} width="540" height="272" alt="" />
+          <NapCat language={language} companion={companion} />
         </section>
 
         <nav className="filters" aria-label={t.grid.label}>
@@ -165,7 +180,8 @@ export default function Home({ t, language, setLanguage, theme, setTheme, active
               className={key === "saved" ? "filter filter--saved" : "filter"}
             >
               <Icon size={17} aria-hidden="true" />
-              <span>{t.grid[key]}</span>
+              <span className="full-filter">{t.grid[key]}</span>
+              {key !== "saved" && <span className="short-filter">{shortFilters[language][key]}</span>}
             </button>
           ))}
         </nav>
@@ -176,7 +192,7 @@ export default function Home({ t, language, setLanguage, theme, setTheme, active
             const saved = favorites.includes(id);
             const action = `${saved ? t.grid.unsave : t.grid.save} ${title}`;
             return (
-              <article key={id} className="tool-card" style={{ "--paper": color }}>
+              <article key={id} className="tool-card" data-tool={id} style={{ "--paper": color }}>
                 <button type="button" className="open-tool" onClick={() => setActiveTool(id)}>
                   <span className="tool-name">{title}</span>
                   <span className="tool-description">{desc}</span>

@@ -12,6 +12,9 @@ const labels = {
     toss: "抛一下",
     tossing: "硬币还在天上…",
     again: "再抛一次",
+    modes: ["自由抛", "三局两胜", "五局三胜"],
+    won: "胜出",
+    restart: "重新开局",
     count: (n) => `${n} 次`,
   },
   en: {
@@ -21,6 +24,9 @@ const labels = {
     toss: "Flip the coin",
     tossing: "Still airborne…",
     again: "Flip again",
+    modes: ["Free play", "Best of 3", "Best of 5"],
+    won: "wins",
+    restart: "New game",
     count: (n) => `× ${n}`,
   },
 };
@@ -59,16 +65,25 @@ export default function CoinToss({ language }) {
   const t = labels[language];
   const [options, setOptions] = useState(["", ""]);
   const [counts, setCounts] = useState([0, 0]);
+  const [mode, setMode] = useState(0);
   const [result, setResult] = useState(null);
   const [target, setTarget] = useState(null);
   const timer = useRef(null);
   const tossing = target !== null;
+  const finished = mode > 0 && counts.some((count) => count >= mode + 1);
+
+  function restart(nextMode = mode) {
+    setMode(nextMode);
+    setCounts([0, 0]);
+    setResult(null);
+  }
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function toss(event) {
     event.preventDefault();
     if (timer.current !== null) return;
+    if (finished) return restart();
     const side = Math.random() < 0.5 ? 0 : 1;
     setTarget(side);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -82,6 +97,14 @@ export default function CoinToss({ language }) {
 
   return (
     <form onSubmit={toss} className="coin-toss">
+      <div className="choice-row">
+        {t.modes.map((name, index) => (
+          <button key={name} type="button" aria-pressed={mode === index} disabled={tossing}
+            onClick={() => { if (index !== mode) restart(index); }}>
+            {name}
+          </button>
+        ))}
+      </div>
       <div className="coin-stage" aria-hidden="true">
         <div
           className={tossing ? "coin-disc is-tossing" : "coin-disc"}
@@ -97,7 +120,9 @@ export default function CoinToss({ language }) {
       </div>
       <p className="coin-outcome" role="status">
         {tossing ? t.tossing : result === null ? t.hint : (
-          <strong>{[t.sides[result], options[result].trim()].filter(Boolean).join(" · ")}</strong>
+          <strong>{[t.sides[result], options[result].trim()].filter(Boolean).join(" · ")}
+            {finished && ` ${t.won}  ${counts[0]} – ${counts[1]}`}
+          </strong>
         )}
       </p>
       <div className="coin-options">
@@ -118,7 +143,8 @@ export default function CoinToss({ language }) {
                 readOnly={tossing}
                 onChange={(event) => {
                   setOptions(options.map((value, i) => i === index ? event.target.value : value));
-                  setResult(null);
+                  if (mode > 0) restart();
+                  else setResult(null);
                 }}
               />
             </label>
@@ -126,7 +152,7 @@ export default function CoinToss({ language }) {
         })}
       </div>
       <button className="btn-primary" type="submit" aria-disabled={tossing}>
-        {result === null ? t.toss : t.again}
+        {finished ? t.restart : result === null ? t.toss : t.again}
       </button>
     </form>
   );

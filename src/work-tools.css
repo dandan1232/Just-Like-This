@@ -1,0 +1,52 @@
+.time-ticket {
+  width: 100%;
+  background: #ffedbf;
+  color: #3f3124;
+  border: 1px solid #d7b575;
+  border-radius: 20px;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .time-ticket { background: #433326; color: #ffecbe; border-color: #846440; }
+[data-theme="cool"] .time-ticket { background: #dbeff6; color: #27404c; border-color: #a3c3d1; }
+.time-ticket strong {
+  display: block;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  font-weight: 850;
+  margin-block: 2px 8px;
+  line-height: 1.25;
+}
+.time-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding-top: 14px;
+  margin-top: 20px;
+  border-top: 1px dashed currentColor;
+}
+.time-ticket b { display: block; font-size: clamp(.85rem, 3.4vw, 1.2rem); }
+.input-row select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.work-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.purchase-cost {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: 16px;
+  font-size: .94rem;
+}
+.purchase-cost summary { font-weight: 600; cursor: pointer; }
+.purchase-cost > :not(summary) { margin-top: 14px; }

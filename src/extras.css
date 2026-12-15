@@ -1,0 +1,87 @@
+.egg-menu { position: relative; z-index: 5; }
+.egg-menu summary {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  list-style: none;
+}
+.egg-menu summary::-webkit-details-marker { display: none; }
+.egg-menu summary:hover, .egg-menu[open] summary { background: var(--surface); }
+.egg-list {
+  position: absolute;
+  padding: 7px;
+  width: 215px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 9px 30px #37281c22;
+  right: 0;
+  top: calc(100% + 10px);
+}
+.egg-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  border-radius: 11px;
+  padding: 12px;
+  font-size: .9rem;
+}
+.egg-list button:hover { background: var(--surface); }
+.egg-list kbd { font-size: .8rem; margin-left: auto; color: var(--muted); }
+.egg-list p {
+  padding: 10px;
+  color: var(--accent-strong);
+}
+@media (max-width: 690px) {
+  .egg-menu summary { width: 36px; height: 36px; }
+}
+
+body:has(.office-sheet[open]) { overflow: hidden; }
+.office-sheet {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #fafcfb;
+  color: #172620;
+  font: 14px "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.office-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #126b43;
+  color: #f7fff8;
+  height: 44px;
+  padding-left: 18px;
+  position: sticky;
+  top: 0;
+  left: 0;
+}
+.office-sheet header button { padding: 12px; }
+.office-sheet > div { padding: 14px 18px; white-space: nowrap; }
+.office-sheet table { width: 100%; min-width: 860px; text-align: center; }
+.office-sheet th, .office-sheet td { border: 1px solid #d8dfda; height: 30px; padding-inline: 9px; }
+.office-sheet th { background: #ebeeec; font-weight: 400; }
+.office-sheet tbody tr:first-child { background: #dcebe4; font-weight: 600; }
+.office-sheet tbody tr:nth-child(3) td:nth-child(3) { outline: 2px solid #126b43; }
+
+.fortune-advice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: .95rem;
+  font-weight: 700;
+}
+.fortune-advice span:first-child { color: var(--accent-strong); }

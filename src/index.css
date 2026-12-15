@@ -230,7 +230,6 @@
   .nap {
     width: 43%;
     height: auto;
-    pointer-events: none;
   }
 
   .filters {
@@ -255,6 +254,8 @@
     background: var(--card);
     color: var(--ink);
   }
+
+  .short-filter { display: none; }
 
   .filter:hover, .preference:hover, .dialog-heading button:hover { background: var(--surface); }
 
@@ -444,6 +445,63 @@
     overflow-wrap: anywhere;
   }
 
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .choice-row button {
+    padding: 7px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    font-size: .875rem;
+    font-weight: 600;
+    background: var(--card);
+  }
+
+  .choice-row button:hover { border-color: var(--muted); }
+  .choice-row button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .choice-row button:disabled { opacity: .6; cursor: wait; }
+  .tool-hint { color: var(--muted); font-size: .875rem; text-align: center; }
+
+  .input-row {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .input-row label {
+    flex: 1 1 120px;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    text-align: left;
+    font-size: .87rem;
+    font-weight: 600;
+  }
+
+  .input-row input, .wheel-inputs input {
+    min-width: 0;
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
   @media (max-width: 990px) {
     .home { width: 92%; }
     .masthead { min-height: 76px; }
@@ -470,6 +528,11 @@
     .filters { gap: 3px; }
     .filter { font-size: .86rem; }
     .open-tool .tool-art { max-width: 130px; }
+  }
+
+  @media (max-width: 765px) {
+    .filter:not(.filter--saved) .full-filter { display: none; }
+    .short-filter { display: inline; }
   }
 
   @media (max-width: 690px) {
@@ -519,11 +582,14 @@
   }
 
   @media (max-width: 370px) {
+    .preferences { gap: 3px; }
+    .wordmark img { width: 28px; }
+    .preferences .preference:lang(en) { padding-inline: 5px; }
     .preferences .preference { padding-inline: 7px; }
     .preference svg { display: none; }
     .surprise { padding: 0 10px; gap: 4px; font-size: .82rem; }
     .filter { font-size: .75rem; padding-inline: 5px; }
-    .wordmark:lang(en) { font-size: 1rem; }
+    .wordmark:lang(en) { font-size: .88rem; }
     .tool-name { font-size: .94rem; }
     .tool-description { font-size: .74rem; }
     .save-tool { right: 0; top: 4px; width: 34px; }
