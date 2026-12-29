@@ -30,8 +30,35 @@ export function indexDishes(zh, en) {
 
 const threeDays = 72 * 60 * 60 * 1000;
 const dinnerDefaults = { budget: "", taste: "", avoid: "", skipRecent: true };
+const flavors = { light: ["清淡", "Light"], spicy: ["香辣", "Spicy"], tangy: ["酸甜", "Tangy"], savory: ["咸香", "Savory"] };
+const flavorOptions = (zh) => Object.entries(flavors).map(([id, labels]) => [id, labels[zh ? 0 : 1]]);
 
-export function useDinnerFilters({ active, dishes, menuItems, history, setHistory }) {
+export function validMenu(menu) {
+  return Array.isArray(menu?.removed) && menu.removed.every(key => typeof key === "string") &&
+    Array.isArray(menu.added) && menu.added.every(item =>
+      typeof item?.name === "string" && item.name.trim() &&
+      (item.cost === null || (Number.isFinite(item.cost) && item.cost >= 0)) &&
+      (item.taste === "" || Object.hasOwn(flavors, item.taste)));
+}
+
+export function buildMenu(defaults, dishes, menu) {
+  const items = new Map();
+  for (const { name, cost, taste } of menu.added) {
+    const key = name.toLowerCase();
+    const original = dishes.get(key);
+    items.set(original?.name ?? key, {
+      name, cost, taste, custom: true, keywords: original?.keywords ?? key,
+    });
+  }
+  const removed = new Set(menu.removed);
+  for (const name of defaults) {
+    const dish = dishes.get(name.toLowerCase());
+    if (!items.has(dish.name) && !removed.has(dish.name)) items.set(dish.name, { ...dish, name });
+  }
+  return [...items].map(([key, item]) => ({ ...item, key }));
+}
+
+export function useDinnerFilters({ active, menuItems, history, setHistory }) {
   const [filters, setFilters] = useState(dinnerDefaults);
   useEffect(() => {
     if (!history.length) return;
@@ -42,23 +69,26 @@ export function useDinnerFilters({ active, dishes, menuItems, history, setHistor
     return () => clearTimeout(timer);
   }, [history, setHistory]);
 
-  const keyOf = (item) => dishes.get(item.toLowerCase())?.name ?? item.toLowerCase();
   const recent = new Set(history.map(({ key }) => key));
   const avoid = filters.avoid.toLowerCase().split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
-  const choices = active ? menuItems.filter((item) => {
-    const dish = dishes.get(item.toLowerCase());
-    if (filters.skipRecent && recent.has(keyOf(item))) return false;
-    if (filters.budget && (!dish || dish.cost > Number(filters.budget))) return false;
-    if (filters.taste && dish?.taste !== filters.taste) return false;
-    return !avoid.some((term) => (dish?.keywords ?? item.toLowerCase()).includes(term));
+  const missing = [];
+  const choices = active ? menuItems.filter((dish) => {
+    if (filters.skipRecent && recent.has(dish.key)) return false;
+    if (avoid.some((term) => dish.keywords.includes(term))) return false;
+    if (filters.budget && dish.cost > Number(filters.budget)) return false;
+    if (filters.taste && dish.taste && dish.taste !== filters.taste) return false;
+    if ((filters.budget && dish.cost === null) || (filters.taste && !dish.taste)) {
+      missing.push(dish.name);
+      return false;
+    }
+    return true;
   }) : [];
 
-  function remember(item) {
-    const key = keyOf(item);
+  function remember({ key }) {
     setHistory((prev) => [...prev.filter((entry) => entry.key !== key), { key, time: Date.now() }]);
   }
 
-  return { choices, filters, setFilters, remember };
+  return { choices, missing, filters, setFilters, remember };
 }
 
 function PickField({ title, options, value, onChange }) {
@@ -72,7 +102,22 @@ function PickField({ title, options, value, onChange }) {
   );
 }
 
-export function DinnerFilters({ language, filters, count, disabled, onChange }) {
+export function DishFields({ language, priceInput, price, setPrice, taste, setTaste }) {
+  const zh = language === "zh";
+  return (
+    <div className="grid grid-cols-2 gap-3 mt-3">
+      <label className="daily-field">
+        <span>{zh ? "人均价格（可选）" : "Price (optional)"}</span>
+        <input ref={priceInput} type="number" min="0" step="0.01" inputMode="decimal" placeholder="¥" value={price}
+          onChange={e => setPrice(e.target.value)} />
+      </label>
+      <PickField title={zh ? "菜品口味（可选）" : "Flavor (optional)"} value={taste} onChange={setTaste}
+        options={[["", zh ? "未标注" : "Unspecified"], ...flavorOptions(zh)]} />
+    </div>
+  );
+}
+
+export function DinnerFilters({ language, filters, count, missing, disabled, onChange, onEdit }) {
   const zh = language === "zh";
   const any = ["", zh ? "不限" : "Any"];
   return (
@@ -85,8 +130,7 @@ export function DinnerFilters({ language, filters, count, disabled, onChange }) 
       />
       <PickField
         title={zh ? "口味" : "Flavor"}
-        options={[any, ["light", zh ? "清淡" : "Light"], ["spicy", zh ? "香辣" : "Spicy"],
-          ["tangy", zh ? "酸甜" : "Tangy"], ["savory", zh ? "咸香" : "Savory"]]}
+        options={[any, ...flavorOptions(zh)]}
         value={filters.taste}
         onChange={(taste) => onChange({ ...filters, taste })}
       />
@@ -105,7 +149,10 @@ export function DinnerFilters({ language, filters, count, disabled, onChange }) 
       </div>
       {!count && (
         <p className="daily-empty">
-          {zh ? "没有可抽的菜。试试放宽条件，或加一道新菜。" : "No matches. Relax filters or add a dish."}
+          {missing.length ? <>
+            {zh ? "这些菜缺少所选的价格或口味，点击补充" : "Add missing prices or flavors"}
+            {missing.map(name => <button key={name} type="button" onClick={() => onEdit(name)}>{name}</button>)}
+          </> : zh ? "没有可抽的菜，试试放宽筛选条件。" : "No matches. Try fewer filters."}
           <button type="button" onClick={() => onChange({ ...dinnerDefaults, skipRecent: false })}>
             {zh ? "清除筛选" : "Clear filters"}
           </button>
@@ -113,8 +160,8 @@ export function DinnerFilters({ language, filters, count, disabled, onChange }) 
       )}
       <p className="daily-caption">
         {zh
-          ? "抽签记录在本机保留 72 小时。价格和口味为估计，筛选这两项时跳过自加菜。忌口按关键词匹配，过敏请另核对食材。"
-          : "Picks stay on this device for 72h. Price and flavor are estimates for built-in dishes only. Keyword filters can miss ingredients."}
+          ? "内置菜价格和口味为估计值。自加菜可点菜名补充信息。忌口按关键词匹配，过敏请另核对食材。"
+          : "Built-in prices and flavors are estimates. Tap a custom dish to edit it. Keyword filters can miss ingredients."}
       </p>
     </fieldset>
   );

@@ -38,6 +38,7 @@ const themes = { warm: Sun, cool: Cloud, dark: Moon };
 
 export function usePreference(name, fallback, isValid) {
   const key = `just-like-this:${name}`;
+  const [persisted, setPersisted] = useState(true);
   const [value, setValue] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
@@ -50,12 +51,14 @@ export function usePreference(name, fallback, isValid) {
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      setPersisted(true);
     } catch {
       // In private browsing, keep the selection for this session.
+      setPersisted(false);
     }
   }, [key, value]);
 
-  return [value, setValue];
+  return [value, setValue, persisted];
 }
 
 function Preference({ icon: Icon, label, value, options, onChange }) {

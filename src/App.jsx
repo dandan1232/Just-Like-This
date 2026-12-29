@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Brain, Check, CloudSun, Copy, Frown, MapPin, Plus, Search, Smile, Sparkles, X,
 } from "lucide-react";
@@ -12,7 +12,7 @@ import { Wheel, Drink } from "./Pickers";
 import Fortune from "./Fortune";
 import {
   DateFilters, DinnerFilters, Forecast, HalfDay, OutfitSketch,
-  filterDates, forecastDays, indexDishes, useDinnerFilters,
+  buildMenu, DishFields, filterDates, forecastDays, indexDishes, useDinnerFilters, validMenu,
 } from "./DailyExtras";
 
 const TRANSLATIONS = {
@@ -76,7 +76,7 @@ const TRANSLATIONS = {
         poolLabel: "我的菜单",
         reset: "恢复默认",
         remove: "移除",
-        tips: "想多加几道菜？用逗号隔开就好。",
+        tips: "菜名用逗号分隔，可批量设置相同的价格和口味。菜单保存在本机。",
         defaultMenu: [
           "家常面",
           "牛肉饭",
@@ -585,7 +585,7 @@ const TRANSLATIONS = {
         resultLabel: "Tonight",
         rolling: "Thinking",
         empty: "Menu empty",
-        tips: "Separate dishes with a comma.",
+        tips: "Comma-separated dishes share a price and flavor. This menu stays on this device.",
         remove: "Remove",
         poolLabel: "MENU POOL",
         reset: "Reset",
@@ -1302,15 +1302,19 @@ function App() {
 
   const t = TRANSLATIONS[language];
 
-  const [customMenu, setCustomMenu] = useState(null);
-  const menuItems = customMenu ?? t.tools.dinner.defaultMenu;
+  const [customMenu, setCustomMenu, menuSaved] = usePreference("dinner-menu", { added: [], removed: [] }, validMenu);
+  const menuItems = useMemo(() => buildMenu(t.tools.dinner.defaultMenu, dishes, customMenu), [t, customMenu]);
   const [dinnerHistory, setDinnerHistory] = usePreference("dinner-history", [], (value) =>
     Array.isArray(value) && value.every(item => typeof item?.key === "string" && Number.isFinite(item.time) && item.time <= Date.now())
   );
   const dinner = useDinnerFilters({
-    active: activeTool === "dinner", dishes, menuItems, history: dinnerHistory, setHistory: setDinnerHistory,
+    active: activeTool === "dinner", menuItems, history: dinnerHistory, setHistory: setDinnerHistory,
   });
   const [menuInput, setMenuInput] = useState("");
+  const [menuPrice, setMenuPrice] = useState("");
+  const [menuTaste, setMenuTaste] = useState("");
+  const [editingDish, setEditingDish] = useState("");
+  const priceInput = useRef(null);
   const [rollingItem, setRollingItem] = useState("");
   const [dinnerResult, setDinnerResult] = useState("");
   const [isRolling, setIsRolling] = useState(false);
@@ -1410,19 +1414,49 @@ function App() {
     }
   }, [activeTool, t]);
 
-  const handleAddMenu = () => {
-    const items = menuInput
-      .split(/[,，\n]+/)
-      .map((item) => item.trim())
-      .filter(Boolean);
-    if (!items.length) return;
-    setCustomMenu([...new Set([...items, ...menuItems])]);
+  function clearDishFields() {
+    setEditingDish("");
     setMenuInput("");
+    setMenuPrice("");
+    setMenuTaste("");
+  }
+
+  function editDish(name) {
+    const item = customMenu.added.find(dish => dish.name === name);
+    setEditingDish(name);
+    setMenuInput(name);
+    setMenuPrice(item.cost ?? "");
+    setMenuTaste(item.taste);
+    priceInput.current?.focus();
+  }
+
+  const handleAddMenu = (event) => {
+    event.preventDefault();
+    const updates = new Map();
+    for (const item of menuInput.split(/[,，\n]+/)) {
+      const name = item.trim();
+      if (!name) continue;
+      const key = dishes.get(name.toLowerCase())?.name ?? name.toLowerCase();
+      updates.set(key, { name, cost: menuPrice === "" ? null : Number(menuPrice), taste: menuTaste });
+    }
+    if (!updates.size || isRolling) return;
+    setCustomMenu({
+      added: [...updates.values(), ...customMenu.added.filter(({ name }) =>
+        !updates.has(dishes.get(name.toLowerCase())?.name ?? name.toLowerCase()))],
+      removed: customMenu.removed.filter(key => !updates.has(key)),
+    });
+    clearDishFields();
+    setDinnerResult("");
+    setRollingItem("");
   };
 
   const handleRemoveMenu = (item) => {
-    setCustomMenu(menuItems.filter((menu) => menu !== item));
-    if (item === dinnerResult) {
+    setCustomMenu({
+      added: customMenu.added.filter(dish => dish.name !== item.name),
+      removed: dishes.has(item.name.toLowerCase()) ? [...customMenu.removed, item.key] : customMenu.removed,
+    });
+    if (item.name === editingDish) clearDishFields();
+    if (item.name === dinnerResult) {
       setDinnerResult("");
       setRollingItem("");
     }
@@ -1436,11 +1470,11 @@ function App() {
     const tickLimit = prefersReducedMotion() ? 1 : 15;
     dinnerTimer.current = setInterval(() => {
       const pick = getRandomItem(dinner.choices);
-      setRollingItem(pick);
+      setRollingItem(pick.name);
       ticks += 1;
       if (ticks >= tickLimit) {
         clearInterval(dinnerTimer.current);
-        setDinnerResult(pick);
+        setDinnerResult(pick.name);
         dinner.remember(pick);
         setIsRolling(false);
       }
@@ -1448,8 +1482,8 @@ function App() {
   };
 
   const handleMenuReset = () => {
-    setCustomMenu(null);
-    setMenuInput("");
+    setCustomMenu({ added: [], removed: [] });
+    clearDishFields();
     setDinnerResult("");
     setRollingItem("");
   };
@@ -1802,6 +1836,8 @@ function App() {
             filters={dinner.filters}
             disabled={isRolling}
             count={dinner.choices.length}
+            missing={dinner.missing}
+            onEdit={editDish}
             onChange={(value) => {
               dinner.setFilters(value);
               setDinnerResult("");
@@ -1858,13 +1894,18 @@ function App() {
             <div className="menu-pool-list">
               {menuItems.length ? (
                 menuItems.map((item) => (
-                  <span key={item} className="pill">
-                    {item}
+                  <span key={item.key} className="pill max-w-full">
+                    {item.custom ? (
+                      <button type="button" disabled={isRolling} className="break-all underline underline-offset-2"
+                        onClick={() => editDish(item.name)} aria-label={`${language === "zh" ? "编辑" : "Edit"} ${item.name}`}>
+                        {item.name}{item.cost !== null && ` · ¥${item.cost}`}
+                      </button>
+                    ) : item.name}
                     <button
                       type="button"
                       onClick={() => handleRemoveMenu(item)}
                       disabled={isRolling}
-                      aria-label={`${t.tools.dinner.remove} ${item}`}
+                      aria-label={`${t.tools.dinner.remove} ${item.name}`}
                       className="rounded-full p-1 text-[var(--muted)] transition hover:text-[var(--accent-strong)] active:scale-95"
                     >
                       <X size={12} />
@@ -1875,27 +1916,27 @@ function App() {
                 <p className="text-xs text-[var(--muted)]">{t.tools.dinner.empty}</p>
               )}
             </div>
-            <div className="menu-pool-input">
-              <input
-                className="menu-field"
-                value={menuInput}
-                onChange={(event) => setMenuInput(event.target.value)}
-                placeholder={t.tools.dinner.placeholder}
-                aria-label={t.tools.dinner.placeholder}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) handleAddMenu();
-                }}
-              />
-              <button
-                type="button"
-                className="menu-add-btn"
-                onClick={handleAddMenu}
-                aria-label={t.tools.dinner.add}
-              >
-                <Plus size={16} />
-              </button>
-            </div>
-            <p className="menu-tip">{t.tools.dinner.tips}</p>
+            <form onSubmit={handleAddMenu}>
+              <fieldset disabled={isRolling} className="min-w-0">
+                <DishFields language={language} priceInput={priceInput} price={menuPrice} setPrice={setMenuPrice}
+                  taste={menuTaste} setTaste={setMenuTaste} />
+                <div className="menu-pool-input">
+                  <input className="menu-field" value={menuInput} readOnly={!!editingDish}
+                    onChange={(event) => setMenuInput(event.target.value)}
+                    placeholder={t.tools.dinner.placeholder} aria-label={t.tools.dinner.placeholder} />
+                  {editingDish && <button type="button" className="menu-reset" onClick={clearDishFields}>
+                    {language === "zh" ? "取消" : "Cancel"}
+                  </button>}
+                  <button type="submit" className="menu-add-btn" disabled={!menuInput.trim()}
+                    aria-label={editingDish ? (language === "zh" ? "保存" : "Save") : t.tools.dinner.add}>
+                    {editingDish ? <Check size={16} /> : <Plus size={16} />}
+                  </button>
+                </div>
+              </fieldset>
+            </form>
+            <p className="menu-tip" role="status">{menuSaved ? t.tools.dinner.tips : language === "zh"
+              ? "浏览器无法保存菜单，刷新后本次更改会丢失。"
+              : "Browser storage is unavailable. Menu changes will be lost on reload."}</p>
           </div>
         </div>
       );

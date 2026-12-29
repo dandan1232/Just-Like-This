@@ -1,22 +1,42 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, RotateCw, X } from "lucide-react";
+import { usePreference } from "./Home";
 import ToolArt from "./ToolArt";
 import "./pickers.css";
 
 const colors = ["#ffd67b", "#aad6c4", "#fda896", "#b1cff3", "#f1bada", "#c7e399", "#eeae77", "#c9b6ec"];
 const choose = (items) => items[Math.floor(Math.random() * items.length)];
 
+function validOptions(rows) {
+  return Array.isArray(rows) && rows.length >= 2 && rows.length <= colors.length &&
+    rows.every(row => typeof row?.name === "string" && row.name.trim() && row.name.length <= 28 &&
+      typeof row.weight === "string" && +row.weight >= 1 && +row.weight <= 99 && Number.isInteger(+row.weight));
+}
+
+function validTemplates(value) {
+  return Array.isArray(value) && value.every(item =>
+    typeof item?.title === "string" && item.title.trim() && item.title.length <= 36 && validOptions(item.rows));
+}
+
 export function Wheel({ language }) {
   const zh = language === "zh";
   const timer = useRef(null);
-  const [rows, setRows] = useState(() =>
+  const [templates, setTemplates, persisted] = usePreference("wheel-templates", [], validTemplates);
+  const [selected, setSelected] = useState(templates[0]?.title ?? "");
+  const [title, setTitle] = useState(selected);
+  const [message, setMessage] = useState("");
+  const [preview, setPreview] = useState(false);
+  const [rows, setRows] = useState(() => templates[0]?.rows ??
     (zh ? ["去散步", "看电影", "打个盹", "喝杯茶"] : ["Walk", "Movie", "Nap", "Tea"])
       .map((name) => ({ name, weight: "1" })));
   const [angle, setAngle] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState(null);
-  const valid = rows.every(({ name, weight }) =>
-    name.trim() && +weight >= 1 && +weight <= 99 && Number.isInteger(+weight));
+  const valid = validOptions(rows);
+  const cleanTitle = title.trim();
+  const duplicate = selected !== cleanTitle && templates.some(item => item.title === cleanTitle);
+  const shareText = rows.map(({ name, weight }) =>
+    `${name.trim()} · ${zh ? "权重" : "weight"} ${Number(weight)}`).join("\n");
   const weights = rows.map(({ weight }) => valid ? Number(weight) : 1);
   const total = weights.reduce((sum, w) => sum + w, 0);
   let cursor = 0;
@@ -30,8 +50,39 @@ export function Wheel({ language }) {
 
   function edit(next) {
     setRows(next);
+    setPreview(false);
+    setMessage("");
     setResult(null);
     setAngle(0);
+  }
+
+  function loadTemplate(value) {
+    const template = templates.find(item => item.title === value);
+    setSelected(value);
+    setTitle(value);
+    if (template) edit(template.rows);
+    else edit(rows);
+  }
+
+  function saveTemplate(rename) {
+    if (!cleanTitle || duplicate || !valid) return;
+    const savedRows = rename ? templates.find(item => item.title === selected).rows : rows;
+    const template = { title: cleanTitle, rows: savedRows.map(({ name, weight }) => ({ name: name.trim(), weight })) };
+    const previous = rename ? selected : cleanTitle;
+    setTemplates([template, ...templates.filter(item => item.title !== previous)]);
+    setSelected(cleanTitle);
+    setTitle(cleanTitle);
+    setMessage(rename ? "renamed" : "saved");
+  }
+
+  async function share(copy) {
+    try {
+      if (copy) await navigator.clipboard.writeText(shareText);
+      else await navigator.share({ text: shareText });
+      setMessage(copy ? (zh ? "已复制选项和权重。" : "Options and weights copied.") : "");
+    } catch (error) {
+      if (error?.name !== "AbortError") setMessage(zh ? "请手动复制预览文字。" : "Copy the preview text manually.");
+    }
   }
 
   function spin(event) {
@@ -101,6 +152,59 @@ export function Wheel({ language }) {
       <button className="btn-primary" disabled={!valid || spinning}>
         <RotateCw size={16} />{spinning ? (zh ? "转着呢…" : "Spinning…") : (zh ? "转一下" : "Spin")}
       </button>
+      <fieldset className="wheel-templates" disabled={spinning}>
+        <legend>{zh ? "本机模板" : "Saved wheels"}</legend>
+        <div className="input-row">
+          {templates.length > 0 && <label className="daily-field">
+            {zh ? "使用模板" : "Use a template"}
+            <select value={selected} onChange={event => loadTemplate(event.target.value)}>
+              <option value="">{zh ? "用当前选项新建" : "New from current options"}</option>
+              {templates.map(item => <option key={item.title} value={item.title}>{item.title}</option>)}
+            </select>
+          </label>}
+          <label>
+            {zh ? "模板名称" : "Template name"}
+            <input maxLength={36} value={title} placeholder={zh ? "例如，周五聚餐" : "Friday lunch"}
+              onChange={event => { setTitle(event.target.value); setMessage(""); }}
+              onKeyDown={event => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  saveTemplate(false);
+                }
+              }} />
+          </label>
+        </div>
+        <div className="choice-row">
+          <button type="button" disabled={!cleanTitle || !valid || duplicate} onClick={() => saveTemplate(false)}>
+            {selected && selected === cleanTitle ? (zh ? "更新模板" : "Update") : (zh ? "保存模板" : "Save template")}
+          </button>
+          {selected && <button type="button" disabled={!cleanTitle || duplicate || cleanTitle === selected || !valid}
+            onClick={() => saveTemplate(true)}>{zh ? "重命名" : "Rename"}</button>}
+          <button type="button" disabled={!valid} aria-expanded={preview} onClick={() => {
+            setPreview(!preview);
+            setMessage("");
+          }}>{preview ? (zh ? "收起预览" : "Close preview") : (zh ? "分享预览" : "Preview sharing")}</button>
+        </div>
+        {preview && <div className="wheel-preview">
+          <p className="tool-hint">{zh ? "仅分享下方选项和权重，不含模板名称与抽取结果。"
+            : "Only the options and weights below are shared. The title and results stay private."}</p>
+          <pre>{shareText}</pre>
+          <div className="choice-row">
+            <button type="button" onClick={() => share(true)}>{zh ? "复制选项和权重" : "Copy options and weights"}</button>
+            {navigator.share && <button type="button" onClick={() => share(false)}>{zh ? "分享" : "Share"}</button>}
+          </div>
+        </div>}
+        {!persisted && <p className="tool-hint" role="alert">
+          {zh ? "浏览器无法保存模板，关闭转盘后本次更改会丢失。"
+            : "Browser storage is unavailable. Closing the wheel will lose these changes."}
+        </p>}
+        <p className="tool-hint" role="status">
+          {duplicate ? (zh ? "已有同名模板，请换个名字。" : "That name is already in use.")
+            : message === "saved" ? persisted && (zh ? "模板已保存到本机。" : "Template saved on this device.")
+            : message === "renamed" ? persisted && (zh ? "已重命名，选项未改动。" : "Renamed. Saved options unchanged.")
+            : message}
+        </p>
+      </fieldset>
     </form>
   );
 }

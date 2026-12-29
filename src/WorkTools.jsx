@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { usePreference } from "./Home";
 import "./work-tools.css";
 
 function useNow() {
@@ -120,14 +121,25 @@ function remaining(ms, zh) {
   return (days ? days + (zh ? " 天 " : "d ") : "") + clock(seconds % 86400);
 }
 
-export function countdowns(now, end, payday, zh) {
+const defaultRestDays = [6, 0];
+const standardWeekend = days => days.length === 2 && days.includes(6) && days.includes(0);
+
+export function countdowns(now, end, payday, zh, restDays = defaultRestDays) {
   const date = new Date(now);
   const [h, m] = end.split(":").map(Number);
-  const friday = new Date(now);
-  friday.setDate(date.getDate() + 5 - (date.getDay() || 7));
-  friday.setHours(h, m, 0, 0);
-  const weekend = now >= friday;
   const today = new Date(now).setHours(h, m, 0, 0);
+  // Time off begins when the shift before the next rest day ends.
+  const nextBreak = new Date(today);
+  for (let offset = 1; offset <= 7; offset++) {
+    if (restDays.includes((date.getDay() + offset) % 7)) {
+      nextBreak.setDate(date.getDate() + offset - 1);
+      break;
+    }
+  }
+  const resting = restDays.includes(date.getDay()) || now >= nextBreak.getTime();
+  const greeting = standardWeekend(restDays)
+    ? (zh ? "周末愉快" : "Weekend!")
+    : (zh ? "休息愉快" : "Enjoy your break!");
   const payDate = (month) => {
     const lastDay = new Date(date.getFullYear(), month + 1, 0).getDate();
     return new Date(date.getFullYear(), month, Math.min(payday, lastDay)).getTime();
@@ -135,8 +147,8 @@ export function countdowns(now, end, payday, zh) {
   let pay = payDate(date.getMonth());
   if (pay < midnight(now)) pay = payDate(date.getMonth() + 1);
   return [
-    now >= today || weekend ? (zh ? "下班啦！" : "Off duty!") : remaining(today - now, zh),
-    weekend ? (zh ? "周末愉快" : "Weekend!") : remaining(friday - now, zh),
+    now >= today || resting ? (zh ? "下班啦！" : "Off duty!") : remaining(today - now, zh),
+    resting ? greeting : remaining(nextBreak.getTime() - now, zh),
     pay === midnight(now) ? (zh ? "今天发薪" : "Payday!") : remaining(pay - now, zh),
   ];
 }
@@ -144,16 +156,21 @@ export function countdowns(now, end, payday, zh) {
 export function Countdown({ language, end, setEnd, payday, setPayday }) {
   const now = useNow();
   const zh = language === "zh";
-  const labels = zh ? ["距离下班", "距离周末", "距离发薪"] : ["Off work", "Weekend", "Payday"];
-  const [off, weekend, pay] = countdowns(now, end, payday, zh);
+  const [restDays, setRestDays, persisted] = usePreference("rest-days", defaultRestDays, days =>
+    Array.isArray(days) && days.length > 0 && new Set(days).size === days.length &&
+    days.every(day => Number.isInteger(day) && day >= 0 && day < 7));
+  const weekdays = zh ? ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+    : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const breakLabel = standardWeekend(restDays) ? (zh ? "距离周末" : "Weekend") : (zh ? "距离休息" : "Time off");
+  const [off, untilBreak, pay] = countdowns(now, end, payday, zh, restDays);
   return (
     <div className="tool-stack">
       <div className="time-ticket" role="timer">
-        <span>{labels[0]}</span>
+        <span>{zh ? "距离下班" : "Off work"}</span>
         <strong>{off}</strong>
         <div className="time-pair">
-          <div>{labels[1]}<b>{weekend}</b></div>
-          <div>{labels[2]}<b>{pay}</b></div>
+          <div>{breakLabel}<b>{untilBreak}</b></div>
+          <div>{zh ? "距离发薪" : "Payday"}<b>{pay}</b></div>
         </div>
       </div>
       <div className="input-row">
@@ -166,7 +183,28 @@ export function Countdown({ language, end, setEnd, payday, setPayday }) {
           </select>
         </label>
       </div>
-      <p className="tool-hint">{zh ? "按周一至周五计算，小月按月末发薪，不含调休。" : "Mon–Fri, without holidays. Short months use the last day."}</p>
+      <fieldset className="rest-days">
+        <legend>{zh ? "每周休息日" : "Weekly days off"}</legend>
+        <div className="choice-row">
+          {[1, 2, 3, 4, 5, 6, 0].map(day => {
+            const selected = restDays.includes(day);
+            return <button key={day} type="button" aria-pressed={selected}
+              disabled={selected && restDays.length === 1}
+              onClick={() => setRestDays(selected ? restDays.filter(d => d !== day) : [...restDays, day])}>
+              {weekdays[day]}
+            </button>;
+          })}
+        </div>
+        <button type="button" className="menu-reset" onClick={() => setRestDays(defaultRestDays)}>
+          {zh ? "恢复周六、周日双休" : "Reset to Sat and Sun"}
+        </button>
+      </fieldset>
+      <p className="tool-hint">{zh
+        ? "至少选一天。休息从前一天下班时开始，不含节假日调休。小月按月末发薪。"
+        : "Choose at least one day. Time off starts at the end of the previous shift. No holiday adjustments. Short months pay on the last day."}</p>
+      {!persisted && <p role="alert" className="tool-hint">
+        {zh ? "浏览器无法保存休息日，关闭工具后更改会丢失。" : "Days off cannot be saved in this browser."}
+      </p>}
     </div>
   );
 }

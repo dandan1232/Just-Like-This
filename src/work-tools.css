@@ -42,6 +42,11 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.rest-days { width: 100%; min-width: 0; text-align: center; }
+.rest-days legend { margin: 0 auto 10px; font-size: .9rem; font-weight: 700; }
+.rest-days .choice-row button { min-height: 40px; padding-inline: 12px; }
+.rest-days .choice-row button:disabled { cursor: default; opacity: 1; }
+.rest-days .menu-reset { min-height: 38px; margin-top: 4px; }
 .purchase-cost {
   background: var(--surface);
   padding: 14px;
